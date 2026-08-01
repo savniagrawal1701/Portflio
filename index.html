@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Savni Agrawal — Builds from scratch</title>
+<meta name="description" content="Savni Agrawal — CSE student building ML systems from first principles: diffusion models, RAG pipelines, and 350+ DSA problems deep.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #1C2416;
+    --bg-grid: #202B18;
+    --surface: #29331F;
+    --surface-2: #313D24;
+    --border: #47543A;
+    --border-soft: #2E3924;
+    --text: #F1E8D2;
+    --text-dim: #C7BC9E;
+    --text-faint: #8C9478;
+    --amber: #CBB47D;
+    --teal: #8FA06B;
+    --amber-soft: rgba(203,180,125,0.10);
+    --teal-soft: rgba(143,160,107,0.10);
+    --disp: 'Sora', sans-serif;
+    --body: 'Inter', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:
+      linear-gradient(var(--bg-grid) 1px, transparent 1px) 0 0/40px 40px,
+      linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px) 0 0/40px 40px,
+      var(--bg);
+    color:var(--text);
+    font-family:var(--body);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit; text-decoration:none;}
+  img{max-width:100%; display:block;}
+  ::selection{background:var(--amber); color:#1C2416;}
+
+  .wrap{max-width:1080px; margin:0 auto; padding:0 28px;}
+
+  /* ---------- NAV ---------- */
+  header.nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(11,15,23,0.86);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border-soft);
+  }
+  .nav-inner{display:flex; align-items:center; justify-content:space-between; padding:16px 28px; max-width:1080px; margin:0 auto;}
+  .logo{font-family:var(--mono); font-size:13px; letter-spacing:0.06em; color:var(--text);}
+  .logo span{color:var(--amber);}
+  nav.links{display:flex; gap:28px; font-family:var(--mono); font-size:12.5px; letter-spacing:0.03em; color:var(--text-dim);}
+  nav.links a:hover{color:var(--teal);}
+  .nav-cta{display:flex; gap:14px; align-items:center;}
+  .btn-resume{
+    font-family:var(--mono); font-size:12px; padding:8px 14px;
+    border:1px solid var(--border); border-radius:2px; color:var(--text);
+    transition:border-color .2s, color .2s;
+  }
+  .btn-resume:hover{border-color:var(--amber); color:var(--amber);}
+  @media(max-width:720px){ nav.links{display:none;} }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    padding:96px 0 70px;
+    border-bottom:1px solid var(--border-soft);
+    position:relative;
+    overflow:hidden;
+  }
+  .hero::before{
+    content:'';
+    position:absolute; inset:0; pointer-events:none; z-index:0;
+    background: radial-gradient(480px circle at var(--mx,50%) var(--my,20%), var(--teal-soft), transparent 65%);
+    transition: background .15s ease;
+  }
+  .hero .wrap{ position:relative; z-index:1; }
+  .hero-inner{display:grid; grid-template-columns:1.15fr 0.85fr; gap:48px; align-items:center;}
+  @media(max-width:860px){ .hero-inner{grid-template-columns:1fr;} }
+  .eyebrow{
+    font-family:var(--mono); font-size:12px; color:var(--amber);
+    letter-spacing:0.14em; text-transform:uppercase; margin-bottom:18px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{content:''; width:18px; height:1px; background:var(--amber); display:inline-block;}
+  .hero-name{
+    font-family:var(--disp); font-weight:700; line-height:1.05; margin:6px 0 4px;
+  }
+  .hero-name .hn-line{ display:block; overflow:hidden; }
+  .hero-name .hn-primary{ font-size:clamp(2.3rem,6vw,3.6rem); color:var(--text); }
+  .hero-name .hn-secondary{
+    font-size:clamp(1.3rem,3.4vw,2rem); font-weight:600; color:var(--teal); margin-top:2px;
+  }
+  .hn-letter{
+    display:inline-block; opacity:0; transform:translateY(16px);
+    animation:hnRise .55s cubic-bezier(.2,.8,.2,1) forwards;
+  }
+  @keyframes hnRise{ to{ opacity:1; transform:translateY(0); } }
+  @media (prefers-reduced-motion: reduce){
+    .hn-letter{ animation:none; opacity:1; transform:none; }
+  }
+  .hero-sub{
+    font-size:17px; color:var(--text-dim); max-width:46ch; margin:22px 0 30px;
+  }
+  .hero-cta{display:flex; gap:14px; flex-wrap:wrap;}
+  .btn{
+    font-family:var(--mono); font-size:13px; padding:12px 20px; border-radius:2px;
+    display:inline-flex; align-items:center; gap:8px; transition:transform .15s, background .2s, border-color .2s;
+  }
+  .btn-primary{background:var(--amber); color:#1C2416; font-weight:500;}
+  .btn-primary:hover{transform:translateY(-2px);}
+  .btn-ghost{border:1px solid var(--border); color:var(--text);}
+  .btn-ghost:hover{border-color:var(--teal); color:var(--teal); transform:translateY(-2px);}
+
+  .hero-panel{
+    border:1px solid var(--border); background:var(--surface);
+    border-radius:4px; padding:20px 22px; font-family:var(--mono); font-size:12.5px;
+  }
+  .hero-panel .row{display:flex; justify-content:space-between; padding:9px 0; border-bottom:1px dashed var(--border-soft); color:var(--text-dim);}
+  .hero-panel .row:last-child{border-bottom:none;}
+  .hero-panel .row b{color:var(--text); font-weight:500;}
+  .hero-panel .head{color:var(--teal); font-size:11px; letter-spacing:.1em; text-transform:uppercase; margin-bottom:10px;}
+
+  .status-badge{
+    display:inline-flex; align-items:center; gap:8px; font-family:var(--mono); font-size:11.5px;
+    color:var(--teal); background:var(--teal-soft); border:1px solid rgba(143,160,107,0.25);
+    padding:6px 12px; border-radius:20px; margin-bottom:20px;
+  }
+  .status-badge::before{content:''; width:6px; height:6px; border-radius:50%; background:var(--teal); box-shadow:0 0 0 3px rgba(143,160,107,0.18);}
+
+  .photo-frame{
+    position:relative; border:1px solid var(--border); border-radius:4px;
+    padding:12px; background:var(--surface);
+  }
+  .photo-frame::before, .photo-frame::after{
+    content:''; position:absolute; width:16px; height:16px; z-index:2;
+  }
+  .photo-frame::before{ top:-1px; left:-1px; border-top:2px solid var(--amber); border-left:2px solid var(--amber); }
+  .photo-frame::after{ bottom:-1px; right:-1px; border-bottom:2px solid var(--amber); border-right:2px solid var(--amber); }
+  .photo-inner{
+    position:relative; overflow:hidden; border-radius:2px; aspect-ratio:760/1113;
+  }
+  .photo-inner img{
+    width:100%; height:100%; object-fit:cover; display:block;
+    filter:saturate(1.02) contrast(1.03);
+    transition:transform .5s ease;
+  }
+  .photo-frame:hover .photo-inner img{ transform:scale(1.025); }
+  .photo-caption{
+    display:flex; justify-content:space-between; align-items:center;
+    font-family:var(--mono); font-size:10.5px; color:var(--text-faint);
+    padding-top:10px; letter-spacing:.03em;
+  }
+  .photo-caption b{color:var(--amber); font-weight:500;}
+
+  /* ---------- SCROLL REVEAL ---------- */
+  .reveal{ opacity:0; transform:translateY(18px); transition:opacity .6s ease, transform .6s ease; }
+  .reveal.is-visible{ opacity:1; transform:translateY(0); }
+  @media (prefers-reduced-motion: reduce){
+    .reveal{ opacity:1; transform:none; transition:none; }
+  }
+
+  /* ---------- SECTION LABELS ---------- */
+  .section{padding:70px 0; border-bottom:1px solid var(--border-soft);}
+  .sec-head{display:flex; align-items:baseline; gap:14px; margin-bottom:36px;}
+  .sec-num{font-family:var(--mono); font-size:12px; color:var(--text-faint);}
+  .sec-title{font-family:var(--disp); font-size:26px; font-weight:600;}
+  .sec-line{flex:1; height:1px; background:var(--border);}
+
+  /* ---------- ABOUT / SPECS ---------- */
+  .about-grid{display:grid; grid-template-columns:1.1fr 1fr; gap:50px;}
+  @media(max-width:820px){ .about-grid{grid-template-columns:1fr;} }
+  .about-text p{color:var(--text-dim); margin-bottom:16px; font-size:15.5px;}
+  .about-text p b{color:var(--text); font-weight:600;}
+  .specs{border:1px solid var(--border); border-radius:4px; overflow:hidden;}
+  .spec-row{display:flex; justify-content:space-between; padding:14px 18px; font-family:var(--mono); font-size:13px; border-bottom:1px solid var(--border-soft);}
+  .spec-row:last-child{border-bottom:none;}
+  .spec-row:nth-child(odd){background:var(--surface);}
+  .spec-row span:first-child{color:var(--text-faint);}
+  .spec-row span:last-child{color:var(--amber);}
+
+  /* ---------- EXPERIENCE ---------- */
+  .timeline{display:flex; flex-direction:column; gap:0;}
+  .tl-item{display:grid; grid-template-columns:120px 1fr; gap:26px; padding:26px 0; border-top:1px solid var(--border-soft); position:relative;}
+  .tl-item:first-child{border-top:none;}
+  .tl-date{font-family:var(--mono); font-size:12px; color:var(--teal); padding-top:3px;}
+  .tl-role{font-family:var(--disp); font-size:18px; font-weight:600; margin-bottom:4px;}
+  .tl-org{font-size:13.5px; color:var(--text-dim); margin-bottom:12px;}
+  .tl-org a{color:var(--text-dim); border-bottom:1px dotted var(--text-faint);}
+  .tl-org a:hover{color:var(--teal);}
+  .tl-list{list-style:none; display:flex; flex-direction:column; gap:8px;}
+  .tl-list li{color:var(--text-dim); font-size:14.5px; padding-left:16px; position:relative;}
+  .tl-list li::before{content:'—'; position:absolute; left:0; color:var(--text-faint);}
+  @media(max-width:640px){ .tl-item{grid-template-columns:1fr;} }
+
+  /* ---------- PROJECTS ---------- */
+  .proj-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:20px;}
+  @media(max-width:760px){ .proj-grid{grid-template-columns:1fr;} }
+  .proj-card{
+    border:1px solid var(--border); border-radius:4px; background:var(--surface);
+    padding:24px; display:flex; flex-direction:column; transition:border-color .2s, transform .08s ease-out;
+    transform-style: preserve-3d; will-change: transform;
+  }
+  .proj-card:hover{border-color:var(--amber);}
+  .proj-card.featured{grid-column:1 / -1; display:grid; grid-template-columns:1fr 1fr; gap:24px; align-items:start;}
+  @media(max-width:760px){ .proj-card.featured{grid-template-columns:1fr;} }
+  .proj-top{display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px;}
+  .proj-title{font-family:var(--disp); font-size:17px; font-weight:600;}
+  .proj-link{font-family:var(--mono); font-size:11px; color:var(--text-faint); border:1px solid var(--border); border-radius:2px; padding:4px 9px; white-space:nowrap;}
+  .proj-link:hover{color:var(--teal); border-color:var(--teal);}
+  .proj-desc{color:var(--text-dim); font-size:14px; margin-bottom:14px; flex:1;}
+  .proj-tags{display:flex; flex-wrap:wrap; gap:7px;}
+  .tag{font-family:var(--mono); font-size:10.5px; color:var(--teal); background:var(--teal-soft); padding:4px 9px; border-radius:2px;}
+  .proj-note{font-family:var(--mono); font-size:11px; color:var(--amber); margin-top:12px;}
+
+  /* ---------- SKILLS ---------- */
+  .skills-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:28px 40px;}
+  @media(max-width:700px){ .skills-grid{grid-template-columns:1fr;} }
+  .skill-group-title{font-family:var(--mono); font-size:11.5px; color:var(--text-faint); text-transform:uppercase; letter-spacing:.08em; margin-bottom:12px;}
+  .chip-row{display:flex; flex-wrap:wrap; gap:8px;}
+  .chip{font-size:13px; padding:7px 13px; border:1px solid var(--border); border-radius:20px; color:var(--text-dim);}
+
+  /* ---------- ACHIEVEMENTS ---------- */
+  .ach-list{display:flex; flex-direction:column; gap:0; border:1px solid var(--border); border-radius:4px; overflow:hidden;}
+  .ach-item{display:flex; justify-content:space-between; align-items:center; padding:16px 20px; border-bottom:1px solid var(--border-soft); font-size:14.5px;}
+  .ach-item:last-child{border-bottom:none;}
+  .ach-item:nth-child(odd){background:var(--surface);}
+  .ach-item b{font-weight:600;}
+  .ach-tag{font-family:var(--mono); font-size:11px; color:var(--amber);}
+
+  /* ---------- CONTACT / FOOTER ---------- */
+  .contact-inner{display:grid; grid-template-columns:1fr 1fr; gap:40px; align-items:end;}
+  @media(max-width:700px){ .contact-inner{grid-template-columns:1fr;} }
+  .contact-title{font-family:var(--disp); font-size:34px; font-weight:600; line-height:1.2; margin-bottom:16px;}
+  .contact-title span{color:var(--amber);}
+  .contact-copy{color:var(--text-dim); max-width:44ch; margin-bottom:26px; font-size:15px;}
+  .contact-links{display:flex; flex-direction:column; gap:10px; font-family:var(--mono); font-size:14px;}
+  .contact-links a{display:inline-flex; align-items:center; gap:10px; color:var(--text-dim); width:fit-content;}
+  .contact-links a:hover{color:var(--teal);}
+  .contact-links a::before{content:'→'; color:var(--text-faint);}
+  footer{padding:24px 0; text-align:center; font-family:var(--mono); font-size:11.5px; color:var(--text-faint);}
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <div class="logo">SAVNI<span>.</span>AGRAWAL</div>
+    <nav class="links">
+      <a href="#about">01 / About</a>
+      <a href="#experience">02 / Experience</a>
+      <a href="#projects">03 / Projects</a>
+      <a href="#skills">04 / Skills</a>
+      <a href="#contact">05 / Contact</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn-resume" href="assets/Savni_Agrawal_Resume.pdf" target="_blank" rel="noopener">Resume ↓</a>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-inner">
+    <div>
+      <div class="eyebrow">Bhopal, India · B.Tech CSE, VIT · Class of 2028</div>
+      <div class="hero-name" id="heroName" aria-label="Savni Agrawal">
+        <span class="hn-line hn-primary">SAVNI</span>
+        <span class="hn-line hn-secondary">AGRAWAL</span>
+      </div>
+      <p class="hero-sub">I understand things best by building them myself — so I've coded a diffusion model without using any pre-built libraries, built a RAG pipeline from raw vectors, and written a regression line by hand using gradient descent. I've also solved 350+ DSA problems so far, and I'm still going.</p>
+      <div class="status-badge">Open to Software Engineering Internships</div>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#projects">See the builds</a>
+        <a class="btn btn-ghost" href="https://github.com/savniagrawal1701" target="_blank" rel="noopener">GitHub ↗</a>
+        <a class="btn btn-ghost" href="https://www.linkedin.com/in/savni-agrawal-1b5653273/" target="_blank" rel="noopener">LinkedIn ↗</a>
+      </div>
+    </div>
+    <div class="photo-frame reveal">
+      <div class="photo-inner">
+        <img src="assets/profile.jpg" alt="Savni Agrawal" loading="eager">
+      </div>
+      <div class="photo-caption">
+        <span>// operator.capture</span>
+        <b>Bhopal, IN</b>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="about">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-num">01</span><span class="sec-title">About</span><span class="sec-line"></span></div>
+    <div class="about-grid reveal">
+      <div class="about-text">
+        <p>I'm a second-year <b>Computer Science & Engineering</b> student at VIT Bhopal. I like to actually understand how things work, so instead of just using a library, I usually try to build the thing myself first — no shortcuts, no pre-trained checkpoints.</p>
+        <p>That's how I ended up building a <b>denoising diffusion model</b> from scratch in PyTorch, putting together a full <b>retrieval-augmented generation</b> pipeline, and shipping a livestock disease detector with a Flask backend. I approach <b>DSA</b> the same way — I'm past 350 problems now, not for the streak, but because I actually want to get good at spotting patterns in graphs and DP.</p>
+        <p>I also spent a recent cycle contributing to open source at scale (882 PRs, top 1% at GSSoC 2026), which taught me a lot about writing code that holds up under someone else's review. Outside of code, I play badminton and swim.</p>
+      </div>
+      <div class="specs">
+        <div class="spec-row"><span>Institution</span><span>VIT Bhopal, 2024–2028</span></div>
+        <div class="spec-row"><span>CGPA</span><span><b class="count-up" data-target="9.2" data-decimals="1">0</b> / 10.0</span></div>
+        <div class="spec-row"><span>LeetCode</span><span><b class="count-up" data-target="350">0</b>+ solved</span></div>
+        <div class="spec-row"><span>ML builds from scratch</span><span>DDPM, RAG, Lin. Reg.</span></div>
+        <div class="spec-row"><span>GSSoC 2026 rank</span><span>#<b class="count-up" data-target="276">0</b> / 43,586</span></div>
+        <div class="spec-row"><span>Class XII / X</span><span>82% / 94%</span></div>
+        <div class="spec-row"><span>Languages spoken</span><span>English, Hindi</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="experience">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-num">02</span><span class="sec-title">Experience</span><span class="sec-line"></span></div>
+    <div class="timeline">
+      <div class="tl-item reveal">
+        <div class="tl-date">Nov'25 – Jan'26</div>
+        <div>
+          <div class="tl-role">Software Engineer Intern — Generative AI</div>
+          <div class="tl-org">SmartInternz (Virtual)</div>
+          <ul class="tl-list">
+            <li>Implemented generative AI models and worked hands-on with prompt engineering.</li>
+            <li>Built and tested LLM deployment pipelines end to end, from inference to serving.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-date">2026</div>
+        <div>
+          <div class="tl-role">Open Source Contributor — Top 1%</div>
+          <div class="tl-org">GirlScript Summer of Code (GSSoC 2026) · <a href="https://github.com/savniagrawal1701" target="_blank" rel="noopener">view profile ↗</a></div>
+          <ul class="tl-list">
+            <li>Ranked #276 of 43,586 participants (score: 6,027) with 882 PR contributions across React apps, browser games, and dev tools.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="projects">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-num">03</span><span class="sec-title">Projects</span><span class="sec-line"></span></div>
+    <div class="proj-grid">
+
+      <div class="proj-card featured reveal">
+        <div>
+          <div class="proj-top">
+            <span class="proj-title">Diffusion Model from Scratch</span>
+            <a class="proj-link" href="https://github.com/savniagrawal1701" target="_blank" rel="noopener">repo ↗</a>
+          </div>
+          <p class="proj-desc">I built a DDPM end-to-end without using any pre-built diffusion library — the forward noising process, a U-Net for reverse denoising, and custom noise schedulers, all written by hand.</p>
+          <div class="proj-tags"><span class="tag">Python</span><span class="tag">PyTorch</span><span class="tag">Deep Learning</span><span class="tag">Generative AI</span></div>
+        </div>
+        <div>
+          <div class="proj-note">// the animation above is the same idea, in miniature —</div>
+          <p class="proj-desc" style="margin-top:6px;">random noise resolving into signal, step by step. That's basically what this model does to a 2D array of pixels — it's not something most second-year students get into this deep, and I'm proud of it.</p>
+        </div>
+      </div>
+
+      <div class="proj-card reveal">
+        <div class="proj-top">
+          <span class="proj-title">RAG System</span>
+          <a class="proj-link" href="https://github.com/savniagrawal1701" target="_blank" rel="noopener">repo ↗</a>
+        </div>
+        <p class="proj-desc">A full retrieval-augmented generation pipeline I built myself — document chunking, embedding generation, and vector similarity search — so the LLM answers from real retrieved content instead of guessing.</p>
+        <div class="proj-tags"><span class="tag">Python</span><span class="tag">Vector Search</span><span class="tag">LLM</span></div>
+      </div>
+
+      <div class="proj-card reveal">
+        <div class="proj-top">
+          <span class="proj-title">VetAI</span>
+          <a class="proj-link" href="https://github.com/savniagrawal1701" target="_blank" rel="noopener">repo ↗</a>
+        </div>
+        <p class="proj-desc">A full-stack livestock disease detector that reads images, temperature, and symptoms through a Flask REST API. The frontend runs on Vite and is deployed separately, with the prediction engine built so I can swap in a real ML model later.</p>
+        <div class="proj-tags"><span class="tag">Flask</span><span class="tag">REST API</span><span class="tag">Vite</span><span class="tag">JavaScript</span></div>
+      </div>
+
+      <div class="proj-card reveal">
+        <div class="proj-top">
+          <span class="proj-title">Linear Regression from Scratch</span>
+          <a class="proj-link" href="https://github.com/savniagrawal1701" target="_blank" rel="noopener">repo ↗</a>
+        </div>
+        <p class="proj-desc">I implemented gradient descent from scratch, no ML libraries, and plotted the cost function's convergence against a Scikit-learn baseline across 26+ commits — then deployed it live on Vercel so anyone can try it.</p>
+        <div class="proj-tags"><span class="tag">NumPy</span><span class="tag">Matplotlib</span><span class="tag">Vercel</span></div>
+      </div>
+
+      <div class="proj-card reveal">
+        <div class="proj-top">
+          <span class="proj-title">DSA Practice Repository</span>
+          <a class="proj-link" href="https://github.com/savniagrawal1701/DSA" target="_blank" rel="noopener">repo ↗</a>
+        </div>
+        <p class="proj-desc">350+ LeetCode problems, solved and organized by topic — arrays, linked lists, trees, graphs, DP, greedy, backtracking. It's an active repo in C++, and a few people in the community have starred it.</p>
+        <div class="proj-tags"><span class="tag">C++</span><span class="tag">Algorithms</span></div>
+      </div>
+
+      <div class="proj-card reveal">
+        <div class="proj-top">
+          <span class="proj-title">Netflix Clone</span>
+          <a class="proj-link" href="https://github.com/savniagrawal1701" target="_blank" rel="noopener">repo ↗</a>
+        </div>
+        <p class="proj-desc">A pixel-conscious recreation of the Netflix homepage, built with responsive, semantic HTML and CSS.</p>
+        <div class="proj-tags"><span class="tag">HTML5</span><span class="tag">CSS3</span></div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section class="section" id="skills">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-num">04</span><span class="sec-title">Skills</span><span class="sec-line"></span></div>
+    <div class="skills-grid reveal">
+      <div>
+        <div class="skill-group-title">AI / ML</div>
+        <div class="chip-row"><span class="chip">Diffusion Models</span><span class="chip">RAG</span><span class="chip">Neural Networks</span><span class="chip">Supervised Learning</span><span class="chip">Linear Regression</span><span class="chip">Logistic Regression</span><span class="chip">Classification</span><span class="chip">PyTorch</span><span class="chip">TensorFlow</span><span class="chip">Scikit-learn</span><span class="chip">NumPy</span><span class="chip">Pandas</span><span class="chip">Matplotlib</span><span class="chip">Anaconda</span></div>
+      </div>
+      <div>
+        <div class="skill-group-title">Core CS & DSA</div>
+        <div class="chip-row"><span class="chip">Data Structures</span><span class="chip">Algorithms</span><span class="chip">OOP & Design Patterns</span><span class="chip">System Design</span></div>
+      </div>
+      <div>
+        <div class="skill-group-title">Languages</div>
+        <div class="chip-row"><span class="chip">Python</span><span class="chip">Java</span><span class="chip">C++</span><span class="chip">C</span><span class="chip">JavaScript</span></div>
+      </div>
+      <div>
+        <div class="skill-group-title">Backend & Databases</div>
+        <div class="chip-row"><span class="chip">Flask</span><span class="chip">Node.js</span><span class="chip">Express.js</span><span class="chip">Spring Boot</span><span class="chip">PostgreSQL</span><span class="chip">MySQL</span></div>
+      </div>
+      <div>
+        <div class="skill-group-title">Frontend</div>
+        <div class="chip-row"><span class="chip">React.js</span><span class="chip">HTML5</span><span class="chip">CSS3</span><span class="chip">Vite</span><span class="chip">Responsive Design</span></div>
+      </div>
+      <div>
+        <div class="skill-group-title">Tools</div>
+        <div class="chip-row"><span class="chip">Git / GitHub</span><span class="chip">Jupyter</span><span class="chip">VS Code</span><span class="chip">Vercel</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="achievements">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-num">05</span><span class="sec-title">Certifications & Achievements</span><span class="sec-line"></span></div>
+    <div class="ach-list">
+      <div class="ach-item reveal"><span>GSSoC 2026 — Top 1%, Global Rank #276 / 43,586, 882 PRs</span><span class="ach-tag">2026</span></div>
+      <div class="ach-item reveal"><span>LeetCode — 350+ problems solved</span><span class="ach-tag">ongoing</span></div>
+      <div class="ach-item reveal"><span>Google Cloud — Generative AI, Certified</span><span class="ach-tag">cert</span></div>
+      <div class="ach-item reveal"><span>IBM — Generative AI, Certified</span><span class="ach-tag">cert</span></div>
+      <div class="ach-item reveal"><span>NPTEL — Cloud Computing, Certified</span><span class="ach-tag">cert</span></div>
+      <div class="ach-item reveal"><span>National Balshree Award — State Champion</span><span class="ach-tag">award</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="contact" style="border-bottom:none;">
+  <div class="wrap contact-inner reveal">
+    <div>
+      <div class="contact-title">Have something<br>worth <span>building</span>?</div>
+      <p class="contact-copy">I'm open to internships, open-source collaborations, and pretty much anything that involves taking something apart to understand how it works.</p>
+    </div>
+    <div class="contact-links">
+      <a href="mailto:savniagrawal794@gmail.com">savniagrawal794@gmail.com</a>
+      <a href="https://github.com/savniagrawal1701" target="_blank" rel="noopener">github.com/savniagrawal1701</a>
+      <a href="https://www.linkedin.com/in/savni-agrawal-1b5653273/" target="_blank" rel="noopener">linkedin.com/in/savni-agrawal-1b5653273</a>
+      <a href="assets/Savni_Agrawal_Resume.pdf" target="_blank" rel="noopener">download resume (pdf)</a>
+    </div>
+  </div>
+</section>
+
+<footer>Built by Savni Agrawal · Bhopal, India · 2026</footer>
+
+<script>
+(function(){
+  const revealEls = document.querySelectorAll('.reveal');
+
+  // Stagger siblings that reveal together (project cards, timeline, chip groups, etc.)
+  const groupCounts = new Map();
+  revealEls.forEach(el => {
+    const parent = el.parentElement;
+    const n = groupCounts.get(parent) || 0;
+    el.style.transitionDelay = Math.min(n * 70, 420) + 'ms';
+    groupCounts.set(parent, n + 1);
+  });
+
+  if('IntersectionObserver' in window){
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if(e.isIntersecting){
+          e.target.classList.add('is-visible');
+          io.unobserve(e.target);
+        }
+      });
+    }, {threshold:0.12, rootMargin:'0px 0px -40px 0px'});
+    revealEls.forEach(el => io.observe(el));
+  } else {
+    revealEls.forEach(el => el.classList.add('is-visible'));
+  }
+})();
+
+(function(){
+  const el = document.getElementById('heroName');
+  if(!el) return;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  el.querySelectorAll('.hn-line').forEach(line => {
+    const text = line.textContent;
+    line.textContent = '';
+    let i = 0;
+    for(const ch of text){
+      const span = document.createElement('span');
+      span.className = 'hn-letter';
+      span.textContent = ch === ' ' ? '\u00A0' : ch;
+      if(!reduceMotion) span.style.animationDelay = (i * 35) + 'ms';
+      line.appendChild(span);
+      i++;
+    }
+  });
+})();
+</script>
+
+<script>
+// Hero cursor-reactive glow
+(function(){
+  const hero = document.querySelector('.hero');
+  if(!hero) return;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduceMotion) return;
+  hero.addEventListener('mousemove', (e) => {
+    const rect = hero.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    hero.style.setProperty('--mx', x + '%');
+    hero.style.setProperty('--my', y + '%');
+  });
+})();
+
+// Subtle tilt on project cards
+(function(){
+  const cards = document.querySelectorAll('.proj-card');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduceMotion || !cards.length) return;
+  cards.forEach(card => {
+    card.addEventListener('mousemove', (e) => {
+      const rect = card.getBoundingClientRect();
+      const px = (e.clientX - rect.left) / rect.width - 0.5;
+      const py = (e.clientY - rect.top) / rect.height - 0.5;
+      const rotX = (-py * 5).toFixed(2);
+      const rotY = (px * 6).toFixed(2);
+      card.style.transform = `perspective(700px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(-3px)`;
+    });
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = '';
+    });
+  });
+})();
+
+// Count-up animation for stat numbers
+(function(){
+  const counters = document.querySelectorAll('.count-up');
+  if(!counters.length) return;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function animate(el){
+    const target = parseFloat(el.dataset.target);
+    const decimals = parseInt(el.dataset.decimals || '0', 10);
+    if(reduceMotion){
+      el.textContent = target.toFixed(decimals);
+      return;
+    }
+    const duration = 1100;
+    const start = performance.now();
+    function step(now){
+      const progress = Math.min(1, (now - start) / duration);
+      const ease = 1 - Math.pow(1 - progress, 3);
+      el.textContent = (target * ease).toFixed(decimals);
+      if(progress < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  if('IntersectionObserver' in window){
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if(e.isIntersecting){
+          animate(e.target);
+          io.unobserve(e.target);
+        }
+      });
+    }, {threshold:0.4});
+    counters.forEach(el => io.observe(el));
+  } else {
+    counters.forEach(animate);
+  }
+})();
+</script>
+
+</body>
+</html>
